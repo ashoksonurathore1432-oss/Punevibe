@@ -1,0 +1,6 @@
+{
+  "name": "PUNE VIBES",
+  "description": "Premium 3D digital menu book, smart QR table ordering, live kitchen tracking, and admin management platform for Pune Vibes Cafe.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

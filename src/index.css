@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-charcoal-950: #100E0C;
+  --color-charcoal-900: #141210;
+  --color-charcoal-850: #1A1613;
+  --color-charcoal-800: #211C18;
+  --color-charcoal-700: #2D2620;
+  --color-cream-50: #FAF7F2;
+  --color-cream-100: #F5EFE6;
+  --color-cream-200: #E8DEC8;
+  --color-coffee-700: #5C4033;
+  --color-coffee-600: #755342;
+  --color-gold-400: #DFBF83;
+  --color-gold-500: #C9A25E;
+  --color-gold-600: #A88442;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #141210;
+    color: #F5EFE6;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  button, a {
+    cursor: pointer;
+  }
+}
+
+/* 3D Menu Book Mechanics */
+.book-stage {
+  perspective: 2200px;
+  perspective-origin: 50% 48%;
+}
+
+.book-spine-shadow {
+  background: linear-gradient(
+    to right,
+    rgba(20, 16, 12, 0.28) 0%,
+    rgba(20, 16, 12, 0.08) 12%,
+    rgba(20, 16, 12, 0) 35%,
+    rgba(20, 16, 12, 0) 65%,
+    rgba(20, 16, 12, 0.08) 88%,
+    rgba(20, 16, 12, 0.28) 100%
+  );
+}
+
+.paper-texture {
+  background-color: #F5EFE6;
+  background-image:
+    radial-gradient(rgba(92, 64, 51, 0.045) 1px, transparent 0),
+    linear-gradient(135deg, rgba(255, 252, 245, 0.55) 0%, rgba(232, 222, 200, 0.35) 100%);
+  background-size: 20px 20px, 100% 100%;
+}
+
+.leather-cover {
+  background-color: #1A1512;
+  background-image:
+    radial-gradient(ellipse at 25% 20%, rgba(201, 162, 94, 0.14) 0%, transparent 55%),
+    linear-gradient(160deg, #241D18 0%, #14100E 55%, #1D1713 100%);
+}
+
+.book-sheet {
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.book-sheet-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.book-sheet-back {
+  transform: rotateY(180deg);
+}
+
+/* Single-page mobile flip animation */
+@keyframes pageTurnNext {
+  0% {
+    opacity: 0.4;
+    transform: perspective(1400px) rotateY(22deg) translateX(18px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) translateX(0) scale(1);
+  }
+}
+
+@keyframes pageTurnPrev {
+  0% {
+    opacity: 0.4;
+    transform: perspective(1400px) rotateY(-22deg) translateX(-18px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) translateX(0) scale(1);
+  }
+}
+
+.animate-page-next {
+  animation: pageTurnNext 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-page-prev {
+  animation: pageTurnPrev 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideUpSheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideUpSheet 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cartBounce {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.14); }
+}
+
+.animate-cart-bounce {
+  animation: cartBounce 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-sheet,
+  .animate-page-next,
+  .animate-page-prev,
+  .animate-slide-up,
+  .animate-cart-bounce {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Clean custom scrollbars inside book pages */
+.menu-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.menu-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.menu-scroll::-webkit-scrollbar-thumb {
+  background: rgba(92, 64, 51, 0.25);
+  border-radius: 999px;
+}
+.dark-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.dark-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dark-scroll::-webkit-scrollbar-thumb {
+  background: rgba(201, 162, 94, 0.25);
+  border-radius: 999px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+}
