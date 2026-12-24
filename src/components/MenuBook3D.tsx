@@ -15,6 +15,7 @@ import { formatInr } from '../shared/billing.ts';
 import type { MenuCategoryDTO, MenuItemDTO } from '../shared/types.ts';
 import { VegIndicator } from './VegIndicator.tsx';
 import { SafeImage } from './SafeImage.tsx';
+import { resolveAssetUrl } from '../shared/assetUrl.ts';
 
 interface BookPage {
   key: string;
@@ -26,7 +27,7 @@ interface BookPage {
   category?: MenuCategoryDTO;
 }
 
-const COVER_IMAGE = '/src/assets/images/cafe_hero_banner_1798120798060.jpg';
+const COVER_IMAGE = resolveAssetUrl('/src/assets/images/cafe_hero_banner_1798120798060.jpg');
 
 const CoffeeCrestSvg: React.FC<{ className?: string }> = ({ className = 'w-12 h-12' }) => (
   <svg

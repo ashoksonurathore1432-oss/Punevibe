@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Download,
   Printer,
@@ -341,13 +342,13 @@ export const TablesQrContent: React.FC = () => {
                       Tent Card
                     </button>
                   </div>
-                  <a
-                    href={localPath}
+                  <Link
+                    to={localPath}
                     className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#C9A25E] py-2 text-xs font-semibold text-[#141210] hover:bg-[#DFBF83]"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     Test Table Menu
-                  </a>
+                  </Link>
                 </div>
               </div>
             );

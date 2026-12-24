@@ -44,7 +44,7 @@ export const MenuManagementContent: React.FC = () => {
     name: '',
     subtitle: '',
     pageNumber: '8',
-    heroImageUrl: '/src/assets/images/artisan_pizza_spread_1798120796933.jpg',
+    heroImageUrl: './src/assets/images/artisan_pizza_spread_1798120796933.jpg',
   });
 
   const [saving, setSaving] = useState(false);
@@ -73,7 +73,7 @@ export const MenuManagementContent: React.FC = () => {
       name: '',
       description: '',
       priceInr: '149',
-      imageUrl: categories[0]?.heroImageUrl || '/src/assets/images/artisan_pizza_spread_1798120796933.jpg',
+      imageUrl: categories[0]?.heroImageUrl || './src/assets/images/artisan_pizza_spread_1798120796933.jpg',
       isVeg: true,
       isAvailable: true,
       isEnabled: true,
@@ -180,7 +180,7 @@ export const MenuManagementContent: React.FC = () => {
         name: '',
         subtitle: '',
         pageNumber: String(categories.length + 3),
-        heroImageUrl: '/src/assets/images/artisan_pizza_spread_1798120796933.jpg',
+        heroImageUrl: './src/assets/images/artisan_pizza_spread_1798120796933.jpg',
       });
       await loadMenu();
       await refreshMenu();
@@ -446,7 +446,7 @@ export const MenuManagementContent: React.FC = () => {
                   type="text"
                   value={itemForm.imageUrl}
                   onChange={(e) => setItemForm((f) => ({ ...f, imageUrl: e.target.value }))}
-                  placeholder="/src/assets/images/..."
+                  placeholder="./src/assets/images/..."
                   className="flex-1 rounded-lg border border-[#C9A25E]/20 bg-[#120F0D] px-3 py-2 text-xs text-[#F5EFE6]"
                 />
                 <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9A25E]/35 px-3 py-2 text-xs font-medium text-[#DFBF83] cursor-pointer hover:bg-white/5 whitespace-nowrap">

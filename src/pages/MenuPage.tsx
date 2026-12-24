@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { BookOpen, LayoutList, BellRing, Plus, Minus, AlertTriangle, Loader2, QrCode } from 'lucide-react';
 import { CustomerHeader } from '../components/CustomerHeader.tsx';
 import { MenuBook3D } from '../components/MenuBook3D.tsx';
+import { MenuErrorBoundary } from '../components/MenuErrorBoundary.tsx';
 import { VegIndicator } from '../components/VegIndicator.tsx';
 import { SafeImage } from '../components/SafeImage.tsx';
 import { QrScannerModal } from '../components/QrScannerModal.tsx';
@@ -166,7 +167,9 @@ export const MenuPage: React.FC = () => {
             </button>
           </div>
         ) : viewMode === 'book' ? (
-          <MenuBook3D />
+          <MenuErrorBoundary onFallbackToList={() => setViewMode('list')}>
+            <MenuBook3D />
+          </MenuErrorBoundary>
         ) : (
           /* Quick List Browse View */
           <div className="space-y-8">

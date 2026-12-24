@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { StoreProvider } from './context/StoreContext.tsx';
 import { AdminAuthProvider } from './context/AdminAuthContext.tsx';
 import { FloatingCartAndSheet } from './components/CartBottomSheet.tsx';
@@ -24,7 +24,7 @@ const CustomerFloatingLayer: React.FC = () => {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <StoreProvider>
         <AdminAuthProvider>
           <Routes>
@@ -58,6 +58,6 @@ export default function App() {
           <ToastStack />
         </AdminAuthProvider>
       </StoreProvider>
-    </BrowserRouter>
+    </HashRouter>
   );
 }

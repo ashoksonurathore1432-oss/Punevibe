@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PUNE VIBES</title>
+    <script>
+      (function () {
+        var path = window.location.pathname;
+        var base = '/Punevibe/';
+        var route = path.indexOf(base) === 0 ? path.slice(base.length) : path.replace(/^\/+/, '');
+        var search = window.location.search || '';
+        var hash = window.location.hash || '';
+        if (hash.indexOf('#/') === 0) {
+          window.location.replace(base + hash);
+          return;
+        }
+        window.location.replace(base + '#/' + route + search);
+      })();
+    </script>
+  </head>
+  <body style="background:#141210;color:#F5EFE6;font-family:sans-serif;text-align:center;padding:3rem;">
+    Redirecting to Pune Vibes...
+  </body>
+</html>

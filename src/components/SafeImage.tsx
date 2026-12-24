@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Coffee } from 'lucide-react';
+import { resolveAssetUrl } from '../shared/assetUrl.ts';
 
 interface SafeImageProps {
   src?: string;
@@ -14,9 +15,14 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   className = '',
   fallbackTitle,
 }) => {
+  const resolvedSrc = resolveAssetUrl(src);
   const [failed, setFailed] = useState(false);
 
-  if (!src || failed) {
+  useEffect(() => {
+    setFailed(false);
+  }, [resolvedSrc]);
+
+  if (!resolvedSrc || failed) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#2B221B] via-[#1C1612] to-[#120F0C] text-[#C9A25E]/80 p-4 text-center ${className}`}
@@ -33,7 +39,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

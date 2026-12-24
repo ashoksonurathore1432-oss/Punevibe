@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { CustomerHeader } from '../components/CustomerHeader.tsx';
 import { formatInr } from '../shared/billing.ts';
+import { resolveAssetUrl } from '../shared/assetUrl.ts';
 import type { OrderDTO, OrderStatus } from '../shared/types.ts';
 import { useStore } from '../context/StoreContext.tsx';
 
@@ -44,7 +45,7 @@ export const OrderTrackingPage: React.FC = () => {
           void reg.showNotification(title, {
             body,
             tag: `pv-${orderId}`,
-            data: { url: window.location.pathname },
+            data: { url: window.location.href },
           });
         })
         .catch(() => {
@@ -146,7 +147,7 @@ export const OrderTrackingPage: React.FC = () => {
       setNotifPermission(perm);
       if (perm === 'granted') {
         if ('serviceWorker' in navigator) {
-          await navigator.serviceWorker.register('/sw.js');
+          await navigator.serviceWorker.register(resolveAssetUrl('/sw.js'));
         }
         await fetch('/api/public/push-subscriptions', {
           method: 'POST',

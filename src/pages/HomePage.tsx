@@ -4,11 +4,12 @@ import { ArrowRight, BookOpen, QrCode, BellRing, Clock } from 'lucide-react';
 import { CustomerHeader } from '../components/CustomerHeader.tsx';
 import { SafeImage } from '../components/SafeImage.tsx';
 import { useStore } from '../context/StoreContext.tsx';
+import { resolveAssetUrl } from '../shared/assetUrl.ts';
 
-const HERO_IMG = '/src/assets/images/cafe_hero_banner_1798120798060.jpg';
-const PIZZA_IMG = '/src/assets/images/artisan_pizza_spread_1798120796933.jpg';
-const BURGER_IMG = '/src/assets/images/gourmet_burger_sandwich_1798120799224.jpg';
-const COFFEE_IMG = '/src/assets/images/cold_coffee_shakes_1798120799092.jpg';
+const HERO_IMG = resolveAssetUrl('/src/assets/images/cafe_hero_banner_1798120798060.jpg');
+const PIZZA_IMG = resolveAssetUrl('/src/assets/images/artisan_pizza_spread_1798120796933.jpg');
+const BURGER_IMG = resolveAssetUrl('/src/assets/images/gourmet_burger_sandwich_1798120799224.jpg');
+const COFFEE_IMG = resolveAssetUrl('/src/assets/images/cold_coffee_shakes_1798120799092.jpg');
 
 export const HomePage: React.FC = () => {
   const { settings } = useStore();
