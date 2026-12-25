@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useStore } from '../context/StoreContext.tsx';
+import { PWAInstallButton } from './PWAInstallButton.tsx';
 
 export const CustomerHeader: React.FC = () => {
   const { pathname } = useLocation();
@@ -41,8 +42,9 @@ export const CustomerHeader: React.FC = () => {
           </Link>
         </nav>
 
-        {/* Zone 3: Single primary action */}
-        <div className="flex items-center shrink-0">
+        {/* Zone 3: Install App & View Cart actions */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <PWAInstallButton />
           <button
             type="button"
             onClick={() => setCartSheetOpen(true)}

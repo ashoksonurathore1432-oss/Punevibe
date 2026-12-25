@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { calculateBill, type BillBreakdown } from '../shared/billing.ts';
+import { DEFAULT_MENU_CATEGORIES } from '../shared/defaultMenu.ts';
 import type {
   CartItem,
   MenuCategoryDTO,
@@ -80,6 +81,27 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 
 const CART_SESSION_KEY = 'pune_vibes_cart_v1';
 const TABLE_SESSION_KEY = 'pune_vibes_table_session_v1';
+const MENU_CACHE_KEY = 'pune_vibes_cached_menu_v1';
+
+function readCachedMenu(): {
+  categories: MenuCategoryDTO[];
+  settings: RestaurantSettingsDTO | null;
+} | null {
+  try {
+    const raw = localStorage.getItem(MENU_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as {
+      categories?: MenuCategoryDTO[];
+      settings?: RestaurantSettingsDTO | null;
+    };
+    if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+      return { categories: parsed.categories, settings: parsed.settings ?? null };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [settings, setSettings] = useState<RestaurantSettingsDTO | null>(null);
@@ -152,15 +174,36 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setMenuError('');
       const res = await fetch('/api/public/menu');
       if (!res.ok) {
-        throw new Error('Unable to load menu from the kitchen.');
+        throw new Error('Menu API unavailable');
       }
       const data = await res.json();
-      setCategories(data.categories || []);
+      const nextCategories = Array.isArray(data.categories) ? data.categories : [];
+      if (nextCategories.length === 0) {
+        throw new Error('Empty menu response');
+      }
+      setCategories(nextCategories);
       if (data.settings) {
         setSettings(data.settings);
       }
-    } catch (err) {
-      setMenuError(err instanceof Error ? err.message : 'Unable to load menu.');
+      try {
+        localStorage.setItem(
+          MENU_CACHE_KEY,
+          JSON.stringify({ categories: nextCategories, settings: data.settings ?? null }),
+        );
+      } catch {
+        // ignore storage quota
+      }
+    } catch {
+      const cached = readCachedMenu();
+      if (cached) {
+        setCategories(cached.categories);
+        if (cached.settings) {
+          setSettings(cached.settings);
+        }
+      } else {
+        setCategories(DEFAULT_MENU_CATEGORIES);
+      }
+      setMenuError('');
     } finally {
       setLoadingMenu(false);
     }
@@ -170,21 +213,29 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     void refreshMenu();
   }, [refreshMenu]);
 
-  // Listen to live menu & settings updates via SSE
+  // Listen to live menu & settings updates via SSE (close quietly if backend unavailable)
   useEffect(() => {
-    const source = new EventSource('/api/events?channel=public');
-    source.addEventListener('menu:updated', () => {
-      void refreshMenu();
-    });
-    source.addEventListener('settings:updated', (evt) => {
-      try {
-        const nextSettings = JSON.parse((evt as MessageEvent).data) as RestaurantSettingsDTO;
-        setSettings(nextSettings);
-      } catch {
+    let source: EventSource | null = null;
+    try {
+      source = new EventSource('/api/events?channel=public');
+      source.addEventListener('menu:updated', () => {
         void refreshMenu();
-      }
-    });
-    return () => source.close();
+      });
+      source.addEventListener('settings:updated', (evt) => {
+        try {
+          const nextSettings = JSON.parse((evt as MessageEvent).data) as RestaurantSettingsDTO;
+          setSettings(nextSettings);
+        } catch {
+          void refreshMenu();
+        }
+      });
+      source.onerror = () => {
+        source?.close();
+      };
+    } catch {
+      source?.close();
+    }
+    return () => source?.close();
   }, [refreshMenu]);
 
   const validateAndLockTable = useCallback(

@@ -1,6 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { auth, authFetch, logOut, signInWithGoogle } from '../lib/firebase.ts';
+import {
+  auth,
+  authFetch,
+  consumeGoogleRedirectResult,
+  logOut,
+  signInWithGoogle,
+} from '../lib/firebase.ts';
 import type { AdminUserDTO } from '../shared/types.ts';
 
 interface AdminAuthContextValue {
@@ -50,26 +56,51 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, []);
 
   useEffect(() => {
+    let active = true;
+
+    consumeGoogleRedirectResult()
+      .then((result) => {
+        if (!active || !result?.user) return;
+        setFirebaseUser(result.user);
+        void verifyWithServer(result.user);
+      })
+      .catch(() => {
+        if (!active) return;
+        setAuthError('Google sign-in redirect could not be completed. Please try again.');
+        setLoading(false);
+      });
+
     const unsub = onAuthStateChanged(auth, (user) => {
+      if (!active) return;
       setFirebaseUser(user);
       void verifyWithServer(user);
     });
-    return () => unsub();
+    return () => {
+      active = false;
+      unsub();
+    };
   }, [verifyWithServer]);
 
   const signIn = async (): Promise<boolean> => {
     setAuthError('');
     setLoading(true);
     try {
-      const cred = await signInWithGoogle();
-      setFirebaseUser(cred.user);
-      return await verifyWithServer(cred.user);
+      const result = await signInWithGoogle();
+      if (result.redirected) {
+        return false;
+      }
+      if (!result.credential?.user) {
+        setLoading(false);
+        return false;
+      }
+      setFirebaseUser(result.credential.user);
+      return await verifyWithServer(result.credential.user);
     } catch (err) {
       setLoading(false);
       const message =
         err instanceof Error && err.message.includes('popup-closed')
           ? 'Sign-in cancelled. Please try again.'
-          : 'Unable to sign in right now. Please allow popups and try again.';
+          : 'Unable to sign in right now. Please try again.';
       setAuthError(message);
       return false;
     }

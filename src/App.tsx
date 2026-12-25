@@ -4,6 +4,7 @@ import { StoreProvider } from './context/StoreContext.tsx';
 import { AdminAuthProvider } from './context/AdminAuthContext.tsx';
 import { FloatingCartAndSheet } from './components/CartBottomSheet.tsx';
 import { ToastStack } from './components/ToastStack.tsx';
+import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { MenuPage } from './pages/MenuPage.tsx';
 import { CartPage } from './pages/CartPage.tsx';
@@ -55,6 +56,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           <CustomerFloatingLayer />
+          <OfflineIndicator />
           <ToastStack />
         </AdminAuthProvider>
       </StoreProvider>
